@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY NIFTY AI RESEARCH</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#e8edf8;font-family:Arial,sans-serif}
+header{padding:22px 5%;background:#111a30;border-bottom:1px solid #26334e}
+h1{margin:0;color:#52a7ff;font-size:25px}
+header p{color:#9eacc4;margin:8px 0 0}
+.container{max-width:1250px;margin:auto;padding:24px}
+.notice{padding:13px;background:#332b17;color:#ffdc83;border:1px solid #76602a;border-radius:9px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.card{background:#141e33;border:1px solid #283653;border-radius:12px;padding:19px}
+.card h3{font-size:14px;color:#9eacc4;margin:0 0 15px}
+.price{font-size:27px;font-weight:bold}
+.muted{color:#9eacc4;font-size:13px}
+.section{margin-top:24px}
+.section h2{font-size:19px;margin-bottom:15px}
+.signal{text-align:center;padding:25px}
+.signal h2{font-size:27px;color:#ffdc83}
+button{padding:12px 18px;border:0;border-radius:8px;color:white;font-weight:bold;cursor:pointer}
+.call{background:#138b60}
+.put{background:#c44752}
+.neutral{background:#52617b}
+button:hover{opacity:.85}
+input{background:#0b1426;color:white;border:1px solid #40516d;border-radius:7px;padding:11px;width:100%;margin:8px 0 15px}
+label{font-size:13px;color:#aab7cb}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #283653}
+th{color:#9eacc4}
+.status{color:#ffdc83}
+footer{text-align:center;color:#7888a3;padding:30px}
+@media(max-width:600px){.container{padding:14px}h1{font-size:20px}table{font-size:11px}th,td{padding:9px}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>MY NIFTY AI RESEARCH</h1>
+<p>AI Powered Intraday Options Research Dashboard</p>
+</header>
+
+<main class="container">
+
+<div class="notice">
+<strong>DEMO MODE:</strong> Sample data only. Live market data and real trading are not connected.
+</div>
+
+<div class="grid">
+<div class="card">
+<h3>NIFTY 50</h3>
+<div class="price" id="nifty">--</div>
+<div class="muted">Demo market value</div>
+</div>
+
+<div class="card">
+<h3>BANK NIFTY</h3>
+<div class="price" id="bank">--</div>
+<div class="muted">Demo market value</div>
+</div>
+
+<div class="card">
+<h3>TRADING CAPITAL</h3>
+<div class="price">₹20,000</div>
+<div class="muted">Illustrative capital</div>
+</div>
+
+<div class="card">
+<h3>TRADING STRATEGY</h3>
+<div class="price">15 MIN</div>
+<div class="muted">Intraday Options Buying</div>
+</div>
+</div>
+
+<div class="section card signal">
+<h3>AI MARKET SIGNAL</h3>
+<h2>NO TRADE</h2>
+<p class="muted">Live market analysis is not connected yet.</p>
+<span class="status">Waiting for verified market data</span>
+</div>
+
+<div class="section">
+<h2>Trading Controls</h2>
+<div class="grid">
+<div class="card">
+<h3>CALL BUY</h3>
+<p class="muted">Paper trading only</p>
+<button class="call" onclick="paperTrade('CALL BUY')">Paper CALL</button>
+</div>
+<div class="card">
+<h3>PUT BUY</h3>
+<p class="muted">Paper trading only</p>
+<button class="put" onclick="paperTrade('PUT BUY')">Paper PUT</button>
+</div>
+<div class="card">
+<h3>NO TRADE</h3>
+<p class="muted">Stay out of the market</p>
+<button class="neutral" onclick="noTrade()">NO TRADE</button>
+</div>
+</div>
+</div>
+
+<div class="section card">
+<h2>Paper Trading Settings</h2>
+<label>Demo Option Premium (₹)</label>
+<input type="number" id="premium" value="100" min="1">
+<label>Quantity</label>
+<input type="number" id="quantity" value="1" min="1">
+<p class="muted">This is a simulated paper trade, not a broker order.</p>
+</div>
+
+<div class="section card">
+<h2>Paper Trading History</h2>
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Action</th>
+<th>Premium</th>
+<th>Quantity</th>
+<th>Amount</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="history">
+<tr><td colspan="6">No paper trades yet.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="section grid">
+<div class="card">
+<h3>TOTAL PAPER TRADES</h3>
+<div class="price" id="total">0</div>
+</div>
+<div class="card">
+<h3>DEMO AMOUNT USED</h3>
+<div class="price" id="used">₹0</div>
+</div>
+</div>
+
+</main>
+
+<footer>
+MY NIFTY AI RESEARCH | Built for Ravi5673<br>
+Demo Version 1.0 | No real orders are placed.
+</footer>
+
+<script>
+let trades=[];
+let used=0;
+
+document.getElementById("nifty").textContent="24,500*";
+document.getElementById("bank").textContent="56,000*";
+
+function paperTrade(action){
+ const premium=Number(document.getElementById("premium").value);
+ const quantity=Number(document.getElementById("quantity").value);
+
+ if(!Number.isFinite(premium)||!Number.isInteger(quantity)||premium<=0||quantity<=0){
+  alert("Enter a valid premium and whole-number quantity.");
+  return;
+ }
+
+ const amount=premium*quantity;
+
+ if(used+amount>20000){
+  alert("Demo capital limit exceeded.");
+  return;
+ }
+
+ const time=new Date().toLocaleTimeString();
+ trades.push({time,action,premium,quantity,amount});
+ used+=amount;
+ render();
+ alert(action+" recorded in DEMO paper trading only.");
+}
+
+function noTrade(){
+ alert("NO TRADE selected. No order has been placed.");
+}
+
+function render(){
+ const history=document.getElementById("history");
+ history.innerHTML="";
+
+ trades.slice().reverse().forEach(t=>{
+  const row=document.createElement("tr");
+  [t.time,t.action,"₹"+t.premium,t.quantity,"₹"+t.amount,"DEMO"].forEach(v=>{
+   const cell=document.createElement("td");
+   cell.textContent=v;
+   row.appendChild(cell);
+  });
+  history.appendChild(row);
+ });
+
+ document.getElementById("total").textContent=trades.length;
+ document.getElementById("used").textContent="₹"+used.toLocaleString("en-IN");
+}
+</script>
+</body>
+</html>
